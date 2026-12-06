@@ -1,0 +1,107 @@
+#!/bin/bash
+
+FAVORITES_FILE="$HOME/.local/share/sdcvfw"
+
+check_dependencies() {
+    local cmd
+
+    for cmd in sdcv w3m; do
+        if ! command -v "$cmd" >/dev/null 2>&1; then
+            echo "Error: '$cmd' is not installed." >&2
+            return 1
+        fi
+    done
+}
+
+init_dict() {
+    mkdir -p "$(dirname "$FAVORITES_FILE")"
+    touch "$FAVORITES_FILE"
+}
+
+dict() {
+    init_dict
+
+    if [[ $# -eq 0 ]]; then
+        show_help
+        return
+    fi
+
+    cmd="$1"
+    shift
+
+    case "$cmd" in
+        :add)
+            if [[ $# -eq 0 ]]; then
+                echo "Usage: dict :add <word> [word ...]"
+                return 1
+            fi
+            add_words "$@"
+            ;;
+        :del)
+            if [[ $# -eq 0 ]]; then
+                echo "Usage: dict :del <word> [word ...]"
+                return 1
+            fi
+            del_words "$@"
+            ;;
+        :lis)
+            list_words
+            ;;
+        :hel)
+            show_help
+            ;;
+        *)
+            check_dependencies
+            check_words "$cmd" "$@"
+            ;;
+    esac
+}
+
+check_words() {
+    sdcv -n "$@" | w3m -dump -T text/html
+}
+
+add_words() {
+    printf '%s\n' "$@" >> "$FAVORITES_FILE"
+}
+
+list_words() {
+    less "$FAVORITES_FILE"
+}
+
+# fixme
+del_words() {
+    local word
+    local tmp_file
+
+    tmp_file=$(mktemp) || return 1
+
+    for word in "$@"; do
+        grep -Fvx -- "$word" "$FAVORITES_FILE" > "$tmp_file" || true
+        cat "$tmp_file" > "$FAVORITES_FILE"
+    done
+
+    rm -f "$tmp_file"
+}
+
+show_help() {
+    cat <<'EOF'
+Usage: dict <word> [word ...]
+       dict <command> [arguments]
+
+Commands:
+    :add <word> [...]   Add words to favorites
+    :del <word> [...]   Remove words from favorites
+    :lis                Show favorite words
+    :hel                Show this help
+
+Examples:
+    dict apple
+    dict apple banana
+    dict :add apple
+    dict :del apple
+    dict :lis
+EOF
+}
+
+dict "$@"
