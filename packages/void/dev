@@ -1,5 +1,7 @@
 curl
 direnv
+duf
+dust
 eza
 fzf
 git
