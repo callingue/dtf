@@ -16,4 +16,5 @@ unzip
 vim
 w3m
 wget
+zoxide
 zsh
