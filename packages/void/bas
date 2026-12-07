@@ -1,0 +1,7 @@
+base-system
+btrfs-progs
+cryptsetup
+elogind
+grub-x86_64-efi
+linux-mainline
+linux-mainline-headers
