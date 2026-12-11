@@ -4,3 +4,10 @@
 .wallpaper
 .z
 .z.lock
+.atuin
+.cache
+.directory_history/
+.local/share/
+.viminfo
+.w3m/
+.wget-hsts

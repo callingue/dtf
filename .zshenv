@@ -4,6 +4,7 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+export ZSH="$ZDOTDIR/ohmyzsh"
 export HISTFILE="$XDG_STATE_HOME/zsh/history"
 
 export EDITOR="nvim"
